@@ -27,7 +27,7 @@
           <v-btn to="/rules" :active="false" class="nav-link" variant="text">Rules</v-btn>
           <v-btn to="/tools" :active="false" class="nav-link" variant="text">Tools</v-btn>
           <v-btn to="/nostr" :active="false" class="nav-link" variant="text">Nostr</v-btn>
-          <v-btn to="/donate" :active="false" class="nav-link" :class="{ 'donate-link': !isHome }" variant="text">Donate</v-btn>
+          <v-btn to="/donate" :active="false" class="nav-link" variant="text">Donate</v-btn>
         </div>
       </v-container>
     </v-app-bar>
@@ -75,7 +75,6 @@
           to="/donate"
           :active="false"
           class="mobile-nav-item"
-          :class="{ 'mobile-donate-item': !isHome }"
         />
       </v-list>
     </v-navigation-drawer>
@@ -88,8 +87,6 @@ import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useAppStore } from './stores/app'
 import NewGameDialog from '@/components/NewGameDialog.vue'
 
-const route = useRoute()
-const isHome = computed(() => route.path === '/')
 const drawer = ref(false)
 const showNewGameDialog = ref(false)
 const isAtTop = ref(true)
@@ -159,15 +156,6 @@ onBeforeUnmount(() => {
   color: var(--site-text-strong);
 }
 
-.donate-link {
-  color: var(--site-gold);
-}
-
-.donate-link:hover {
-  background: rgba(242, 201, 76, 0.06);
-  color: var(--site-gold-hover);
-}
-
 .mobile-menu-button {
   color: var(--site-text-strong);
   margin-right: 8px;
@@ -226,18 +214,6 @@ onBeforeUnmount(() => {
 .mobile-nav-item:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
-}
-
-.mobile-donate-item {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 0 0 6px 6px;
-  color: var(--site-gold);
-  margin-top: 6px;
-}
-
-.mobile-donate-item:hover {
-  background: rgba(242, 201, 76, 0.06);
-  color: var(--site-gold-hover);
 }
 
 @media (max-width: 599px) {
