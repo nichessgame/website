@@ -80,6 +80,8 @@ export default defineConfig({
           'index.html',
           'assets/index-*.{js,css}',
           'assets/default-*.{js,css}',
+          // The homepage also loads the shared board renderer.
+          'assets/style-*.{js,css}',
         ],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],

@@ -27,7 +27,7 @@
           <v-btn to="/rules" :active="false" class="nav-link" variant="text">Rules</v-btn>
           <v-btn to="/tools" :active="false" class="nav-link" variant="text">Tools</v-btn>
           <v-btn to="/nostr" :active="false" class="nav-link" variant="text">Nostr</v-btn>
-          <v-btn to="/donate" :active="false" class="nav-link donate-link" variant="text">Donate</v-btn>
+          <v-btn to="/donate" :active="false" class="nav-link" :class="{ 'donate-link': !isHome }" variant="text">Donate</v-btn>
         </div>
       </v-container>
     </v-app-bar>
@@ -74,7 +74,8 @@
           title="Donate"
           to="/donate"
           :active="false"
-          class="mobile-nav-item mobile-donate-item"
+          class="mobile-nav-item"
+          :class="{ 'mobile-donate-item': !isHome }"
         />
       </v-list>
     </v-navigation-drawer>
@@ -87,6 +88,8 @@ import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useAppStore } from './stores/app'
 import NewGameDialog from '@/components/NewGameDialog.vue'
 
+const route = useRoute()
+const isHome = computed(() => route.path === '/')
 const drawer = ref(false)
 const showNewGameDialog = ref(false)
 const isAtTop = ref(true)
