@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
 .brand-link {
   color: var(--site-text-muted);
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0;
   line-height: 1;
   margin-right: 30px;
@@ -141,9 +141,10 @@ onBeforeUnmount(() => {
 }
 
 .nav-link {
+  --v-hover-opacity: 0;
   color: var(--site-text-muted);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0;
   min-height: 40px;
   min-width: auto;
@@ -152,7 +153,6 @@ onBeforeUnmount(() => {
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.035);
   color: var(--site-text-strong);
 }
 
@@ -197,6 +197,7 @@ onBeforeUnmount(() => {
 
 .mobile-play-item,
 .mobile-nav-item {
+  --v-hover-opacity: 0;
   border-radius: 6px;
   color: var(--site-text-muted);
   min-height: 48px;
@@ -205,14 +206,13 @@ onBeforeUnmount(() => {
 .mobile-play-item :deep(.v-list-item-title),
 .mobile-nav-item :deep(.v-list-item-title) {
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: uppercase;
 }
 
 .mobile-play-item:hover,
 .mobile-nav-item:hover {
-  background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
 }
 
