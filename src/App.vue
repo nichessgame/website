@@ -19,7 +19,7 @@
         />
 
         <router-link class="brand-link" to="/">Nichess</router-link>
-        
+
         <div class="desktop-nav d-none d-sm-flex ml-auto">
           <v-btn class="nav-link" variant="text" @click="showNewGameDialog = true">Play</v-btn>
           <NewGameDialog v-model="showNewGameDialog" />
