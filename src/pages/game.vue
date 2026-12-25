@@ -756,7 +756,7 @@ const props = defineProps({
 
 .nodes-count {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 400;
   color: var(--site-text);
   min-width: 60px;
   text-align: left;

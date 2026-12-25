@@ -69,6 +69,11 @@ useHead({
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.donation-grid h2 {
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
+  font-weight: 500;
+}
+
 .patreon-panel {
   grid-column: 1 / -1;
 }

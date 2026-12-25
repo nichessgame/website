@@ -63,7 +63,7 @@
       </v-card-text>
 
       <v-card-actions class="site-dialog-actions">
-        <v-btn block class="site-button-primary" size="large" variant="flat" @click="startGame">
+        <v-btn block class="site-button-secondary" size="large" variant="flat" @click="startGame">
           Play
         </v-btn>
       </v-card-actions>

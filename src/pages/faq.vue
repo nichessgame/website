@@ -106,11 +106,11 @@ useHead({
 
 summary {
   align-items: center;
-  color: var(--site-text-strong);
+  color: var(--site-text);
   cursor: pointer;
   display: flex;
   font-size: 0.98rem;
-  font-weight: 700;
+  font-weight: 500;
   gap: 14px;
   justify-content: space-between;
   line-height: 1.35;
@@ -134,6 +134,10 @@ summary:hover::after,
 summary:focus-visible::after,
 .faq-item[open] summary::after {
   border-color: #ffffff;
+}
+
+.faq-item[open] summary {
+  color: var(--site-text-strong);
 }
 
 .faq-item[open] summary::after {
