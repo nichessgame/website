@@ -210,8 +210,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { TheChessboard } from 'vue3-nichessboard'
 import 'vue3-nichessboard/style.css'
 import { useAppStore, MAX_SAVED_NOSTR_GAMES } from '../stores/app'
-import MoveSound from '@/assets/Move.ogg'
-import CaptureSound from '@/assets/Capture.ogg'
 import { Buffer } from 'buffer'
 import * as secp256k1 from '@noble/secp256k1'
 import { HDKey } from '@scure/bip32'
@@ -430,8 +428,8 @@ function applyNostrMove({ move, fen }) {
     moveHistory.value.push({ from: move.from, to: move.to, attack: isAttack })
     currentMoveIndex.value = moveHistory.value.length
     updateGameOver()
-    if (!restoringMoves && appStore.soundEnabled) {
-      new Audio(isAttack ? CaptureSound : MoveSound).play().catch(() => {})
+    if (!restoringMoves) {
+      appStore.playMoveSound(isAttack)
     }
   } else {
     boardAPI.setPosition(fen)
@@ -489,13 +487,7 @@ async function handleMove(move) {
   moveHistory.value.push({ from: move.from, to: move.to, attack: move.attack })
   currentMoveIndex.value = moveHistory.value.length
 
-  if (appStore.soundEnabled) {
-    if (move.attack) {
-      new Audio(CaptureSound).play().catch(() => {})
-    } else {
-      new Audio(MoveSound).play().catch(() => {})
-    }
-  }
+  appStore.playMoveSound(move.attack)
 
   updateGameOver()
   const fen = boardAPI.getFen()
@@ -535,12 +527,8 @@ function redoMove() {
     isNavigatingHistory = false
     updateMovable()
     const move = moveHistory.value[currentMoveIndex.value - 1]
-    if (appStore.soundEnabled && move) {
-      if (move.attack) {
-        new Audio(CaptureSound).play().catch(() => {})
-      } else {
-        new Audio(MoveSound).play().catch(() => {})
-      }
+    if (move) {
+      appStore.playMoveSound(move.attack)
     }
   }
 }
@@ -554,9 +542,7 @@ function undoAll() {
   }
   isNavigatingHistory = false
   updateMovable()
-  if (appStore.soundEnabled) {
-    new Audio(MoveSound).play().catch(() => {})
-  }
+  appStore.playMoveSound()
 }
 
 function redoAll() {
@@ -568,14 +554,8 @@ function redoAll() {
   }
   isNavigatingHistory = false
   updateMovable()
-  if (appStore.soundEnabled) {
-    const move = moveHistory.value[currentMoveIndex.value - 1]
-    if (move && move.attack) {
-      new Audio(CaptureSound).play().catch(() => {})
-    } else {
-      new Audio(MoveSound).play().catch(() => {})
-    }
-  }
+  const move = moveHistory.value[currentMoveIndex.value - 1]
+  appStore.playMoveSound(move?.attack)
 }
 
 function jumpToMove(targetIndex) {
@@ -591,9 +571,7 @@ function jumpToMove(targetIndex) {
   }
   isNavigatingHistory = false
   updateMovable()
-  if (appStore.soundEnabled) {
-    new Audio(MoveSound).play().catch(() => {})
-  }
+  appStore.playMoveSound()
 }
 
 // Game management

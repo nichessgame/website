@@ -282,8 +282,6 @@ import { TheChessboard } from 'vue3-nichessboard';
 import 'vue3-nichessboard/style.css';
 import { useAppStore, MAX_SAVED_GAMES, MAX_SAVED_NOSTR_GAMES } from '../stores/app';
 import { AIDifficulty } from '../AI/common';
-import MoveSound from '@/assets/Move.ogg';
-import CaptureSound from '@/assets/Capture.ogg';
 import { useBoardDisplaySettings } from '@/composables/useBoardDisplaySettings';
 import BoardSettingsButton from '@/components/BoardSettingsButton.vue';
 
@@ -402,13 +400,7 @@ function redoWithSound() {
   boardAPI.redoLastMove();
   currentMoveIndex.value++;
   boardAPI.forbidMoves();
-  if (appStore.soundEnabled) {
-    if (move.attack) {
-      playCaptureSound();
-    } else {
-      playMoveSound();
-    }
-  }
+  appStore.playMoveSound(move.attack);
 }
 
 function redoMove() {
@@ -426,9 +418,7 @@ function undoAll() {
   }
 
   boardAPI.forbidMoves();
-  if (appStore.soundEnabled) {
-    playMoveSound();
-  }
+  appStore.playMoveSound();
 }
 
 function redoAll() {
@@ -521,14 +511,6 @@ function pausePlayback() {
     clearInterval(playbackInterval);
     playbackInterval = null;
   }
-}
-
-function playCaptureSound() {
-  new Audio(CaptureSound).play().catch(() => {});
-}
-
-function playMoveSound() {
-  new Audio(MoveSound).play().catch(() => {});
 }
 
 function confirmOpenAnalysis() {
@@ -681,9 +663,9 @@ function loadSavedGame(game) {
     currentMoveIndex.value++
   }
   boardAPI.forbidMoves();
-  if (appStore.soundEnabled && parsedMoves.value.length > 0) {
+  if (parsedMoves.value.length > 0) {
     const lastMove = parsedMoves.value[parsedMoves.value.length - 1];
-    lastMove.attack ? playCaptureSound() : playMoveSound();
+    appStore.playMoveSound(lastMove.attack);
   }
 }
 
@@ -701,9 +683,9 @@ function loadNostrSavedGame(game) {
     currentMoveIndex.value++
   }
   boardAPI.forbidMoves();
-  if (appStore.soundEnabled && parsedMoves.value.length > 0) {
+  if (parsedMoves.value.length > 0) {
     const lastMove = parsedMoves.value[parsedMoves.value.length - 1];
-    lastMove.attack ? playCaptureSound() : playMoveSound();
+    appStore.playMoveSound(lastMove.attack);
   }
 }
 

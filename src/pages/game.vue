@@ -249,8 +249,6 @@ import 'vue3-nichessboard/style.css';
 import NewGameDialog from '@/components/NewGameDialog.vue'
 import { useAppStore, loadGame, MAX_SAVED_GAMES } from '../stores/app';
 import { PieceType } from 'nichess';
-import MoveSound from '@/assets/Move.ogg';
-import CaptureSound from '@/assets/Capture.ogg';
 import { AIDifficulty } from '../AI/common';
 import { useBoardDisplaySettings } from '@/composables/useBoardDisplaySettings';
 import BoardSettingsButton from '@/components/BoardSettingsButton.vue';
@@ -491,13 +489,7 @@ async function handleMove(move) {
 
   if (isRestoring) return;
 
-  if (appStore.soundEnabled) {
-    if (move.attack) {
-      playCaptureSound();
-    } else {
-      playMoveSound();
-    }
-  }
+  appStore.playMoveSound(move.attack);
 
   saveGameToStorage();
 
@@ -519,14 +511,6 @@ function handleDraw() {
   updateGameOver();
   saveGameToStorage();
   console.log('draw');
-}
-
-function playCaptureSound() {
-  new Audio(CaptureSound).play().catch(() => {});
-}
-
-function playMoveSound() {
-  new Audio(MoveSound).play().catch(() => {});
 }
 
 function flipBoard() {
@@ -551,13 +535,7 @@ function redoWithSound() {
   boardAPI.redoLastMove();
   currentMoveIndex.value++;
   aiHistory.push([chessSquares.indexOf(move.from), chessSquares.indexOf(move.to)]);
-  if (appStore.soundEnabled) {
-    if (move.attack) {
-      playCaptureSound();
-    } else {
-      playMoveSound();
-    }
-  }
+  appStore.playMoveSound(move.attack);
 }
 
 function redoMove() {
@@ -575,9 +553,7 @@ function undoAll() {
     aiHistory.pop();
   }
 
-  if (appStore.soundEnabled) {
-    playMoveSound();
-  }
+  appStore.playMoveSound();
 }
 
 function redoAll() {

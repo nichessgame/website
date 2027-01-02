@@ -253,8 +253,6 @@ import { TheChessboard } from 'vue3-nichessboard';
 import 'vue3-nichessboard/style.css';
 import { useAppStore, MAX_SAVED_GAMES, MAX_SAVED_NOSTR_GAMES } from '../stores/app';
 import { AgentCache } from '@/AI/agent_cache';
-import MoveSound from '@/assets/Move.ogg';
-import CaptureSound from '@/assets/Capture.ogg';
 import { useBoardDisplaySettings } from '@/composables/useBoardDisplaySettings';
 import SiteSwitch from '@/components/SiteSwitch.vue';
 import BoardSettingsButton from '@/components/BoardSettingsButton.vue';
@@ -442,9 +440,9 @@ function handleBoardCreated(api) {
       boardAPI.undoLastMove();
       currentMoveIndex.value--;
     }
-    if (appStore.soundEnabled && currentMoveIndex.value > 0) {
+    if (currentMoveIndex.value > 0) {
       const lastMove = moveHistory.value[currentMoveIndex.value - 1];
-      lastMove.attack ? playCaptureSound() : playMoveSound();
+      appStore.playMoveSound(lastMove.attack);
     }
   } else if (data && data.position && typeof data.position === 'string') {
     // From editor: set custom position
@@ -465,12 +463,8 @@ function handleMove(move) {
   currentMoveIndex.value = moveHistory.value.length;
   selectedGameId.value = null;
 
-  if (!suppressSound && appStore.soundEnabled) {
-    if (move.attack) {
-      playCaptureSound();
-    } else {
-      playMoveSound();
-    }
+  if (!suppressSound) {
+    appStore.playMoveSound(move.attack);
   }
 
   updateBoardString();
@@ -534,13 +528,7 @@ function redoWithSound() {
   const move = moveHistory.value[currentMoveIndex.value];
   boardAPI.redoLastMove();
   currentMoveIndex.value++;
-  if (appStore.soundEnabled) {
-    if (move.attack) {
-      playCaptureSound();
-    } else {
-      playMoveSound();
-    }
-  }
+  appStore.playMoveSound(move.attack);
 }
 
 function redoMove() {
@@ -558,9 +546,7 @@ function undoAll() {
     currentMoveIndex.value--;
   }
 
-  if (appStore.soundEnabled) {
-    playMoveSound();
-  }
+  appStore.playMoveSound();
 
   updateBoardString();
 }
@@ -642,9 +628,9 @@ function loadSavedGame(game) {
   suppressSound = false;
   currentMoveIndex.value = moveHistory.value.length;
   selectedGameId.value = freshGame.gameId;
-  if (appStore.soundEnabled && moveHistory.value.length > 0) {
+  if (moveHistory.value.length > 0) {
     const lastMove = moveHistory.value[moveHistory.value.length - 1];
-    lastMove.attack ? playCaptureSound() : playMoveSound();
+    appStore.playMoveSound(lastMove.attack);
   }
 
   updateBoardString();
@@ -667,20 +653,12 @@ function loadNostrSavedGame(game) {
   suppressSound = false;
   currentMoveIndex.value = moveHistory.value.length;
   selectedGameId.value = game.gameId;
-  if (appStore.soundEnabled && moveHistory.value.length > 0) {
+  if (moveHistory.value.length > 0) {
     const lastMove = moveHistory.value[moveHistory.value.length - 1];
-    lastMove.attack ? playCaptureSound() : playMoveSound();
+    appStore.playMoveSound(lastMove.attack);
   }
 
   updateBoardString();
-}
-
-function playCaptureSound() {
-  new Audio(CaptureSound).play().catch(() => {});
-}
-
-function playMoveSound() {
-  new Audio(MoveSound).play().catch(() => {});
 }
 
 function flipBoard() {

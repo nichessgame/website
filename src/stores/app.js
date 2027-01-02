@@ -1,6 +1,11 @@
 // Utilities
 import { defineStore } from 'pinia'
 import { AIDifficulty } from '../AI/common'
+import MoveSound from '@/assets/Move.ogg'
+import CaptureSound from '@/assets/Capture.ogg'
+
+const DEFAULT_SOUND_VOLUME = 80
+const SOUND_VOLUME_KEY = 'nichess-sound-volume'
 
 export const POINTS_TEXT_THEMES = [
   { value: 'light-gold-1', title: 'Light Gold 1', description: 'Bright gold labels with a warm outline.' },
@@ -21,6 +26,7 @@ export const useAppStore = defineStore('app', {
     selectedPointsTextTheme: loadPointsTextThemeSetting(),
     abilityPointsVisible: loadAbilityPointsVisibleSetting(),
     soundEnabled: loadSoundSetting(),
+    soundVolume: loadSoundVolume(),
     savedGames: loadSavedGames(),
     analysisData: null,
     savedNostrGames: loadSavedNostrGames()
@@ -108,6 +114,16 @@ export const useAppStore = defineStore('app', {
     toggleSound() {
       this.setSoundEnabled(!this.soundEnabled);
     },
+    setSoundVolume(volume) {
+      this.soundVolume = normalizeSoundVolume(volume)
+      localStorage.setItem(SOUND_VOLUME_KEY, String(this.soundVolume))
+    },
+    playMoveSound(isAttack = false) {
+      if (!this.soundEnabled || this.soundVolume === 0) return
+      const audio = new Audio(isAttack ? CaptureSound : MoveSound)
+      audio.volume = this.soundVolume / 100
+      audio.play().catch(() => {})
+    },
     saveGame(gameData) {
       const filtered = this.savedGames.filter(g => g.gameId !== gameData.gameId)
       filtered.push({ ...gameData, savedAt: Date.now() })
@@ -154,6 +170,15 @@ function loadSoundSetting() {
 
 function saveSoundSetting(enabled) {
   localStorage.setItem('nichess-sound-enabled', JSON.stringify(enabled));
+}
+
+function normalizeSoundVolume(volume) {
+  return Number.isInteger(volume) && volume >= 0 && volume <= 100 ? volume : DEFAULT_SOUND_VOLUME
+}
+
+function loadSoundVolume() {
+  const stored = localStorage.getItem(SOUND_VOLUME_KEY)
+  return normalizeSoundVolume(stored?.trim() ? Number(stored) : null)
 }
 
 function loadModelDownloadConsentSetting() {

@@ -40,7 +40,7 @@
         </section>
 
         <section class="site-dialog-section">
-          <div class="site-dialog-label">Display</div>
+          <div class="site-dialog-label">Display &amp; sound</div>
 
           <div class="toggle-row">
             <div class="toggle-label">
@@ -58,7 +58,7 @@
           <div class="toggle-row">
             <div class="toggle-label">
               <v-icon
-                :icon="appStore.soundEnabled ? '$mdiVolumeHigh' : '$mdiVolumeOff'"
+                :icon="appStore.soundEnabled && appStore.soundVolume > 0 ? '$mdiVolumeHigh' : '$mdiVolumeOff'"
                 size="20"
               />
               <span>Sound</span>
@@ -70,6 +70,30 @@
               @update:model-value="toggleSound"
             />
           </div>
+
+          <v-slider
+            :model-value="appStore.soundVolume"
+            :disabled="!appStore.soundEnabled"
+            name="Sound volume"
+            class="volume-slider"
+            density="compact"
+            hide-details
+            :min="0"
+            :max="100"
+            :step="1"
+            thumb-color="white"
+            :thumb-size="16"
+            track-color="rgba(255, 255, 255, 0.22)"
+            track-fill-color="var(--site-switch)"
+            @update:model-value="appStore.setSoundVolume"
+            @end="appStore.playMoveSound()"
+            @keydown.left.right.up.down.stop
+          >
+            <template #prepend>Volume</template>
+            <template #append>
+              <span class="volume-value">{{ appStore.soundVolume }}%</span>
+            </template>
+          </v-slider>
         </section>
 
         <v-btn
@@ -89,7 +113,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { POINTS_TEXT_THEMES, useAppStore } from '@/stores/app'
-import MoveSound from '@/assets/Move.ogg'
 import SiteSwitch from '@/components/SiteSwitch.vue'
 
 const emit = defineEmits(['flip-board'])
@@ -106,7 +129,7 @@ function toggleSound(enabled) {
   appStore.setSoundEnabled(enabled)
 
   if (wasDisabled && appStore.soundEnabled) {
-    new Audio(MoveSound).play().catch(() => {})
+    appStore.playMoveSound()
   }
 }
 </script>
@@ -127,5 +150,17 @@ function toggleSound(enabled) {
   font-weight: 500;
   gap: 10px;
   letter-spacing: 0;
+}
+
+.volume-slider.v-slider {
+  color: var(--site-text-muted);
+  font-size: 0.875rem;
+  margin-inline: 30px 0;
+}
+
+.volume-value {
+  font-variant-numeric: tabular-nums;
+  min-width: 4.5ch;
+  text-align: right;
 }
 </style>

@@ -86,8 +86,6 @@
   import { useHead } from '@unhead/vue'
   import { Api, Game, pieceTypeToAbilityPoints, Player } from 'nichess'
   import { pointLabelColors, pointLabelFontSize, TheChessboard } from 'vue3-nichessboard'
-  import captureSound from '@/assets/Capture.ogg'
-  import moveSound from '@/assets/Move.ogg'
   import BoardSettingsButton from '@/components/BoardSettingsButton.vue'
   import { useBoardDisplaySettings } from '@/composables/useBoardDisplaySettings'
   import { useAppStore } from '@/stores/app'
@@ -426,8 +424,8 @@
       highlight: { custom: highlights },
     })
 
-    if (forward && appStore.soundEnabled && duration) {
-      new Audio(labels.length > 0 ? captureSound : moveSound).play().catch(() => {})
+    if (forward && duration) {
+      appStore.playMoveSound(labels.length > 0)
     }
 
     if (!animate || labels.length === 0) {
